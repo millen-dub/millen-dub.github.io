@@ -1,0 +1,181 @@
+/* Drawing set style: each page is a sheet from an engineering drawing set.
+   Colors come only from these tokens (one fixed dark palette, Machine shop). */
+/* Archivo's "&" reads like an E with a hook ("R&D" looks like "RED"), so only that one
+   character comes from a plain system sans. Everything else stays Archivo. */
+@font-face {
+  font-family: "Amp";
+  src: local("Arial"), local("Helvetica"), local("Roboto");
+  font-weight: 100 550;
+  unicode-range: U+0026;
+}
+@font-face {
+  font-family: "Amp";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 551 900;
+  unicode-range: U+0026;
+}
+
+@font-face {
+  font-family: "Archivo";
+  src: url("assets/fonts/archivo-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+/* Machine shop palette, dark. One fixed look: it does not change with the
+   visitor's light or dark mode setting. */
+:root {
+  --paper: #16181A; --sheet: #1F2225; --ink: #E6E3DC;
+  --graphite: #A5A29B; --rule: #3A3E42;
+  --accent: #F2A516; --redline: #FF7B6B;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 17px/1.6 "Amp", "Archivo", sans-serif; font-stretch: 100%;
+  font-variant-numeric: tabular-nums;
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-weight: 700; line-height: 1.05; letter-spacing: -0.005em; margin: 0; }
+h1 { font-stretch: 72%; font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 750; }
+h2 { font-stretch: 76%; font-size: 1.9rem; }
+h3 { font-stretch: 80%; font-size: 1.45rem; }
+p { margin: 0.6rem 0 0; max-width: 68ch; }
+.org { color: var(--graphite); }
+
+/* Top bar: owner, sheet index */
+.bar {
+  max-width: 1200px; margin: 0 auto; padding: 14px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px;
+}
+.bar .who { font-weight: 700; font-stretch: 80%; font-size: 1.1rem; color: var(--ink); text-decoration: none; margin-right: auto; }
+.bar .index { display: flex; flex-wrap: wrap; gap: 4px; }
+.bar .index a {
+  display: flex; align-items: center; gap: 6px; padding: 4px 10px;
+  border: 1px solid var(--rule); background: var(--sheet); color: var(--ink);
+  text-decoration: none; font-size: 0.9rem; border-radius: 2px;
+}
+.bar .index a[aria-current] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.no { font-variant-numeric: tabular-nums; color: inherit; opacity: 0.7; }
+
+/* The sheet: ruled frame with an inset border, like a drawing */
+.sheet {
+  position: relative; max-width: 1200px; margin: 0 auto 24px;
+  background: var(--sheet); border: 1px solid var(--ink);
+  padding: clamp(24px, 4vw, 52px) clamp(18px, 4vw, 52px);
+}
+.sheet::before {
+  content: ""; position: absolute; inset: 8px; border: 1px solid var(--rule); pointer-events: none;
+}
+.sheet > * { position: relative; }
+.sheet-head { padding-bottom: 20px; border-bottom: 1px solid var(--ink); }
+.sheet-head .org { margin-top: 10px; font-size: 1.05rem; }
+
+section, details { padding: 28px 0; border-bottom: 1px solid var(--rule); }
+.overview p { font-size: 1.15rem; max-width: 72ch; }
+.part { padding: 30px 0 0; font-size: 1.15rem; color: var(--graphite); font-stretch: 85%; font-weight: 600; }
+
+/* Each problem is a detail on the sheet: number, words, media */
+.step { display: grid; gap: 18px 40px; }
+.step.split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
+.step h3 { display: flex; align-items: baseline; gap: 12px; }
+.detail {
+  flex: none; display: inline-grid; place-items: center; width: 1.7em; height: 1.7em;
+  border: 1.5px solid var(--accent); border-radius: 50%; color: var(--accent);
+  font-size: 0.7em; font-stretch: 90%;
+}
+.step-media { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.step.split .step-media figure.tall { flex: 1 1 220px; max-width: 360px; }
+.step.split .step-media figure.wide { flex: 1 1 100%; }
+.step.stacked .step-media figure.wide { flex: 1 1 420px; max-width: 820px; }
+.step.stacked .step-media figure.tall { flex: 0 1 300px; }
+
+figure { margin: 0; }
+.shot { position: relative; border: 1px solid var(--rule); background: var(--paper); }
+.shot img, .shot video { display: block; width: 100%; height: auto; }
+figcaption { margin-top: 6px; font-size: 0.85rem; line-height: 1.45; color: var(--graphite); max-width: 60ch; }
+
+.step .step-media figure.small.small { flex: 0 1 420px; max-width: 420px; }  /* doubled class beats the stacked layout rule */
+
+/* Callouts: a small numbered dot on the feature, with the label listed under the photo */
+.callout, .callout-no {
+  display: inline-grid; place-items: center; flex: none;
+  width: 22px; height: 22px; border-radius: 50%;
+  font-size: 0.75rem; font-weight: 700; line-height: 1;
+  color: var(--sheet); background: var(--accent);
+}
+.callout { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--sheet); }
+.callout-key { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.9rem; }
+.callout-key li { display: flex; align-items: center; gap: 7px; }
+
+/* Results read like a table of dimensions */
+.results ul { list-style: none; padding: 0; margin: 14px 0 0; max-width: 80ch; }
+.results li { padding: 8px 0; border-top: 1px solid var(--rule); }
+.results li:last-child { border-bottom: 1px solid var(--rule); }
+.step ul { padding-left: 1.2em; }
+
+details summary { cursor: pointer; font-weight: 700; font-stretch: 80%; font-size: 1.45rem; }
+details p { max-width: 72ch; }
+
+/* Redlines: unconfirmed items */
+.redline {
+  color: var(--redline); font-style: italic; border: 1px dashed var(--redline);
+  padding: 0 4px; border-radius: 2px;
+}
+p.redline { display: block; padding: 8px 10px; margin: 0; font-size: 0.9rem; flex: 1 1 100%; }
+
+
+/* Cover sheet */
+.cover-head { padding-bottom: 22px; border-bottom: 1px solid var(--ink); }
+.cover-head p { font-size: 1.1rem; }
+.cover-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; padding: 28px 0; align-items: start; }
+.cover-body section { padding: 0; border: 0; }
+.sheet-index h2 { font-size: 1.45rem; }
+.sheet-index ol { list-style: none; padding: 0; margin: 12px 0 0; }
+.sheet-index li {
+  display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 4px 16px;
+  padding: 10px 0; border-top: 1px solid var(--rule); align-items: baseline;
+}
+.sheet-index li:last-child { border-bottom: 1px solid var(--rule); }
+.sheet-index a { font-weight: 650; font-stretch: 85%; font-size: 1.15rem; }
+.sheet-index li .org { grid-column: 2; font-size: 0.95rem; }
+
+/* Cover: printed part photos stacked in one frame, fading one to the next */
+.slides { display: grid; }
+.slides .slide { grid-area: 1 / 1; margin: 0; opacity: 0; transition: opacity 1.2s ease; }
+.slides .slide.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .slides .slide { transition: none; } }
+
+/* Cover: imitation learning previews */
+.previews { border-bottom: 0; }
+.preview-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
+.preview { color: inherit; text-decoration: none; }
+.preview:hover figcaption { color: var(--ink); }
+
+.contact { max-width: 1200px; margin: 0 auto 40px; padding: 0 20px; display: flex; gap: 20px; font-size: 0.95rem; }
+
+/* Review mode (?review): show section ids so edits can say "R3: ..." */
+body.review [data-sid]::before {
+  content: attr(data-sid); display: inline-block; margin-right: 0.5rem; padding: 0 0.3rem;
+  font: 600 0.8rem monospace; color: var(--redline); border: 1px dashed var(--redline); vertical-align: middle;
+}
+
+@media (max-width: 1000px) and (min-width: 761px) {
+  .preview-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .sheet { border-left: 0; border-right: 0; }
+  .sheet::before { inset: 4px; }
+  .step.split { grid-template-columns: 1fr; }
+  .step.split .step-media figure.tall { max-width: none; }
+  .cover-body { grid-template-columns: 1fr; }
+  .preview-strip { grid-template-columns: 1fr; }
+  .sheet-index li { grid-template-columns: 2rem minmax(0, 1fr); }
+  .sheet-index li .org { grid-column: 2; }
+}
